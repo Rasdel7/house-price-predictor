@@ -1,3 +1,5 @@
+from sklearn.preprocessing import StandardScaler
+from sklearn.model_selection import cross_val_score
 import pandas as pd
 from sklearn.datasets import fetch_california_housing
 from sklearn.linear_model import LinearRegression
@@ -14,7 +16,19 @@ y = df["MedHouseVal"]
 X_train, X_test, y_train, y_test = train_test_split(
     X, y, test_size=0.2, random_state=42
 )
+# Scale features
+scaler  = StandardScaler()
+X_train = scaler.fit_transform(X_train)
+X_test  = scaler.transform(X_test)
 
+# Cross validation
+cv_scores = cross_val_score(
+    model, scaler.fit_transform(X),
+    y, cv=5, scoring='r2'
+)
+print(f"CV R² scores : {cv_scores}")
+print(f"Mean CV R²   : {cv_scores.mean():.4f}")
+print(f"Std CV R²    : {cv_scores.std():.4f}")
 model = LinearRegression()
 model.fit(X_train, y_train)
 
